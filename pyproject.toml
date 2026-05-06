@@ -5,10 +5,16 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "PyQt5>=5.15.0",
+    "PyQt5==5.15.11",
+    "pyqt5-qt5==5.15.2",
     "pyqtgraph>=0.12.0",
     "pyserial>=3.5",
     "numpy>=1.20.0",
     "pyvisa>=1.11.0",
     "pyvisa-py>=0.5.0",
+]
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.20.0",
 ]
