@@ -356,6 +356,14 @@ class CurrentMonitorThread(QThread):
         
     def run(self):
         try:
+            # Workaround: 尝试先以默认参数打开一次，解决 "设备没有发挥作用" (WinError 31) 问题
+            try:
+                with serial.Serial(self.port) as s:
+                    pass
+            except Exception:
+                pass
+            time.sleep(0.1)
+
             # 连接Keithley 6485串口设备
             self.ser = serial.Serial(
                 port=self.port,
@@ -546,7 +554,7 @@ class NanoPoreMonitorGUI(QMainWindow):
         physics_layout.addWidget(QLabel("膜厚度 (nm):"), 0, 2)
         self.thickness_edit = QSpinBox()
         self.thickness_edit.setRange(10, 1000)
-        self.thickness_edit.setValue(15.0)
+        self.thickness_edit.setValue(15)
         physics_layout.addWidget(self.thickness_edit, 0, 3)
         
         physics_layout.addWidget(QLabel("孔径类型:"), 1, 0)
@@ -864,6 +872,14 @@ class NanoPoreMonitorGUI(QMainWindow):
         """测试Keithley 6485串口连接"""
         port = self.current_port_edit.text()
         try:
+            # Workaround: 尝试先以默认参数打开一次，解决 "设备没有发挥作用" (WinError 31) 问题
+            try:
+                with serial.Serial(port) as s:
+                    pass
+            except Exception:
+                pass
+            time.sleep(0.1)
+
             ser = serial.Serial(port, 57600, timeout=2)
             time.sleep(2)
             ser.write(b"*IDN?\r\n")
