@@ -7,6 +7,7 @@
 """
 
 import sys
+import os
 import serial
 import time
 import threading
@@ -20,9 +21,16 @@ from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
                              QTabWidget, QTableWidget, QTableWidgetItem, QComboBox,
                              QRadioButton, QButtonGroup, QMessageBox)
 from PyQt5.QtCore import QTimer, QThread, pyqtSignal, Qt, QMutex
-from PyQt5.QtGui import QFont, QPalette, QColor
+from PyQt5.QtGui import QFont, QPalette, QColor, QIcon, QPixmap
 import pyqtgraph as pg
 import pyvisa
+
+
+def resource_path(relative_path):
+    """获取资源文件绝对路径，兼容开发环境和 PyInstaller 打包后"""
+    if hasattr(sys, '_MEIPASS'):
+        return os.path.join(sys._MEIPASS, relative_path)
+    return os.path.join(os.path.abspath('.'), relative_path)
 
 
 class RealTimeIVFitter:
@@ -441,7 +449,8 @@ class CurrentMonitorThread(QThread):
 class NanoPoreMonitorGUI(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("纳米孔径监控系统 - USB重构版")
+        self.setWindowTitle("纳米孔径监控系统v1.3")
+        self.setWindowIcon(QIcon(resource_path("logo/circle.png")))
         self.setGeometry(100, 100, 1200, 800)
         
         # 线程对象
@@ -490,7 +499,27 @@ class NanoPoreMonitorGUI(QMainWindow):
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
         main_layout = QVBoxLayout(central_widget)
-        
+
+        header_widget = QWidget()
+        header_widget.setStyleSheet("background-color: #f0f0f0; border: 1px solid #cccccc; border-radius: 4px;")
+        header_layout = QHBoxLayout(header_widget)
+        header_layout.setContentsMargins(15, 10, 15, 10)
+
+        logo_label = QLabel()
+        logo_label.setStyleSheet("border: none; background: transparent;")
+        pixmap = QPixmap(resource_path("logo/logo.jpg"))
+        if not pixmap.isNull():
+            logo_label.setPixmap(pixmap.scaled(200, 200, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        header_layout.addWidget(logo_label)
+
+        title_label = QLabel("纳米孔径监控系统")
+        title_label.setFont(QFont("Microsoft YaHei", 16, QFont.Bold))
+        title_label.setStyleSheet("color: #333333; border: none; background: transparent;")
+        header_layout.addWidget(title_label)
+        header_layout.addStretch()
+
+        main_layout.addWidget(header_widget)
+
         # 创建标签页
         self.tab_widget = QTabWidget()
         
