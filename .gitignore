@@ -1,11 +1,17 @@
-__pycache__/nano_pore.cpython-312.pyc
-__pycache__/nano_pore.cpython-38.pyc
-__pycache__/iv_plot.cpython-38.pyc
-__pycache__/fit_service.cpython-312.pyc
-.idea/vcs.xml
-.idea/vcs.xml
+# Python cache
+__pycache__/
+*.py[cod]
 
-dist/*
-build/*
-nano_pore.spec
-.gitignore
+# IDE
+.idea/
+
+# Virtual environment
+.venv/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Temporary test files
+aaa.py

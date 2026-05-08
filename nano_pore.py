@@ -637,16 +637,14 @@ class NanoPoreMonitorGUI(QMainWindow):
         
         self.ramp_voltage_btn = QPushButton("开始斜坡变化")
         self.ramp_voltage_btn.clicked.connect(self.start_ramp_voltage)
-        self.ramp_voltage_btn.setStyleSheet("QPushButton { background-color: #FF9800; color: white; font-weight: bold; }")
         voltage_control_layout.addWidget(self.ramp_voltage_btn, 0, 2)
-        
+
         # 添加"保持电压"按钮，用于在斜坡过程中保持当前电压
         self.hold_current_voltage_btn = QPushButton("保持电压")
         self.hold_current_voltage_btn.clicked.connect(self.hold_current_voltage)
-        self.hold_current_voltage_btn.setEnabled(False)  # 初始状态禁用
-        self.hold_current_voltage_btn.setStyleSheet("QPushButton { background-color: #9C27B0; color: white; font-weight: bold; }")
+        self.hold_current_voltage_btn.setEnabled(False)
         voltage_control_layout.addWidget(self.hold_current_voltage_btn, 0, 3)
-        
+
         # 保持指定电压控制
         voltage_control_layout.addWidget(QLabel("保持电压 (V):"), 1, 0)
         self.hold_voltage_edit = QDoubleSpinBox()
@@ -654,17 +652,18 @@ class NanoPoreMonitorGUI(QMainWindow):
         self.hold_voltage_edit.setValue(0.0)
         self.hold_voltage_edit.setDecimals(2)
         voltage_control_layout.addWidget(self.hold_voltage_edit, 1, 1)
-        
+
         self.hold_voltage_btn = QPushButton("设置保持电压")
         self.hold_voltage_btn.clicked.connect(self.set_hold_voltage)
-        self.hold_voltage_btn.setStyleSheet("QPushButton { background-color: #4CAF50; color: white; font-weight: bold; }")
         voltage_control_layout.addWidget(self.hold_voltage_btn, 1, 2)
-        
-        # 当前电压显示
+
+        # 当前电压显示（LCD 风格）
         voltage_control_layout.addWidget(QLabel("当前电压:"), 2, 0)
-        self.current_voltage_display = QLabel("0.00 V")
-        self.current_voltage_display.setFont(QFont("Arial", 12, QFont.Bold))
-        self.current_voltage_display.setStyleSheet("color: blue; background-color: #f0f0f0; padding: 5px; border: 1px solid #ccc;")
+        self.current_voltage_display = QLineEdit("0.00 V")
+        self.current_voltage_display.setReadOnly(True)
+        self.current_voltage_display.setFont(QFont("Consolas", 12))
+        self.current_voltage_display.setStyleSheet("background-color: #1a1a1a; color: #00e676; padding: 4px; border: 2px inset #555;")
+        self.current_voltage_display.setAlignment(Qt.AlignCenter)
         voltage_control_layout.addWidget(self.current_voltage_display, 2, 1, 1, 2)
         
         # 实验控制 - 从控制面板移动过来
@@ -677,38 +676,20 @@ class NanoPoreMonitorGUI(QMainWindow):
         
         self.start_experiment_btn = QPushButton("开始实验")
         self.start_experiment_btn.clicked.connect(self.start_experiment)
-        self.start_experiment_btn.setStyleSheet("QPushButton { background-color: #4CAF50; color: white; font-weight: bold; }")
         control_btn_layout.addWidget(self.start_experiment_btn)
-        
+
         self.stop_experiment_btn = QPushButton("停止实验")
         self.stop_experiment_btn.clicked.connect(self.stop_experiment)
         self.stop_experiment_btn.setEnabled(False)
-        self.stop_experiment_btn.setStyleSheet("QPushButton { background-color: #f44336; color: white; font-weight: bold; }")
         control_btn_layout.addWidget(self.stop_experiment_btn)
-        
+
         # 添加电压置0按钮
         self.reset_voltage_btn = QPushButton("电压置0")
         self.reset_voltage_btn.clicked.connect(self.reset_voltage)
-        self.reset_voltage_btn.setStyleSheet("QPushButton { background-color: #9C27B0; color: white; font-weight: bold; }")
         control_btn_layout2.addWidget(self.reset_voltage_btn)
-        
-
-
-
-        # # 添加 继续 和 暂停 按钮
-        # self.continue_btn = QPushButton("继续")
-        # self.continue_btn.clicked.connect(self.continue_experiment)
-        # self.continue_btn.setStyleSheet("QPushButton { background-color: #4CAF50; color: white; font-weight: bold; }")
-        # control_btn_layout3.addWidget(self.continue_btn)
-        
-        # self.pause_btn = QPushButton("暂停")
-        # self.pause_btn.clicked.connect(self.pause_experiment)
-        # self.pause_btn.setStyleSheet("QPushButton { background-color: #f44336; color: white; font-weight: bold; }")
-        # control_btn_layout3.addWidget(self.pause_btn)
 
         main_control_layout.addLayout(control_btn_layout)
         main_control_layout.addLayout(control_btn_layout2)
-        # main_control_layout.addLayout(control_btn_layout3)
         control_btn_group.setLayout(main_control_layout)
         
         # 创建水平布局，让"实时电压控制"和"实验控制"并列排放
@@ -727,38 +708,34 @@ class NanoPoreMonitorGUI(QMainWindow):
         
         data_display_layout.addWidget(QLabel("当前电压:"), 0, 0)
         self.current_voltage_label = QLabel("-- V")
-        self.current_voltage_label.setFont(QFont("Arial", 16, QFont.Bold))
-        self.current_voltage_label.setStyleSheet("color: blue;")
+        self.current_voltage_label.setFont(QFont("Consolas", 16))
         data_display_layout.addWidget(self.current_voltage_label, 0, 1)
-        
+
         data_display_layout.addWidget(QLabel("当前电流:"), 0, 2)
         self.current_current_label = QLabel("-- A")
-        self.current_current_label.setFont(QFont("Arial", 16, QFont.Bold))
-        self.current_current_label.setStyleSheet("color: red;")
+        self.current_current_label.setFont(QFont("Consolas", 16))
         data_display_layout.addWidget(self.current_current_label, 0, 3)
-        
+
         data_display_layout.addWidget(QLabel("计算电阻:"), 1, 0)
         self.resistance_label = QLabel("-- Ω")
-        self.resistance_label.setFont(QFont("Arial", 14, QFont.Bold))
-        self.resistance_label.setStyleSheet("color: green;")
+        self.resistance_label.setFont(QFont("Consolas", 14))
         data_display_layout.addWidget(self.resistance_label, 1, 1)
-        
+
         data_display_layout.addWidget(QLabel("实验时间:"), 1, 2)
         self.experiment_time_label = QLabel("-- s")
-        self.experiment_time_label.setFont(QFont("Arial", 14))
+        self.experiment_time_label.setFont(QFont("Consolas", 14))
         data_display_layout.addWidget(self.experiment_time_label, 1, 3)
-        
-        # 添加孔径直径显示 - 新增功能
+
+        # 添加孔径直径显示
         data_display_layout.addWidget(QLabel("孔径直径:"), 2, 0)
         self.current_diameter_label = QLabel("-- nm")
-        self.current_diameter_label.setFont(QFont("Arial", 14, QFont.Bold))
-        self.current_diameter_label.setStyleSheet("color: purple;")
+        self.current_diameter_label.setFont(QFont("Consolas", 14))
         data_display_layout.addWidget(self.current_diameter_label, 2, 1)
-        
+
         data_display_layout.addWidget(QLabel("孔径类型:"), 2, 2)
         self.current_pore_type_label = QLabel("--")
-        self.current_pore_type_label.setFont(QFont("Arial", 12))
-        self.current_pore_type_label.setStyleSheet("color: darkblue;")
+        self.current_pore_type_label.setFont(QFont("Consolas", 12))
+        data_display_layout.addWidget(self.current_pore_type_label, 2, 3)
         data_display_layout.addWidget(self.current_pore_type_label, 2, 3)
         
         monitor_layout.addWidget(data_display_group)
@@ -1237,7 +1214,7 @@ class NanoPoreMonitorGUI(QMainWindow):
                 # 立即更新电阻图
                 if len(self.resistance_data) > 0 and len(self.resistance_time_data) > 0:
                     self.resistance_plot.clear()
-                    self.resistance_plot.plot(self.resistance_time_data, self.resistance_data, pen='g', symbol='d', symbolSize=3)
+                    self.resistance_plot.plot(self.resistance_time_data, self.resistance_data, pen='#2ca02c', symbol='d', symbolSize=3)
                     self.update_plot_scroll(self.resistance_plot, self.resistance_time_data)
                     self.resistance_plot.replot()
                 
@@ -1268,7 +1245,7 @@ class NanoPoreMonitorGUI(QMainWindow):
                         # 立即更新孔径图
                         if len(self.diameter_data) > 0 and len(self.diameter_time_data) > 0:
                             self.diameter_plot.clear()
-                            self.diameter_plot.plot(self.diameter_time_data, self.diameter_data, pen='m', symbol='o', symbolSize=3)
+                            self.diameter_plot.plot(self.diameter_time_data, self.diameter_data, pen='#9467bd', symbol='o', symbolSize=3)
                             self.update_plot_scroll(self.diameter_plot, self.diameter_time_data)
                             self.diameter_plot.replot()
                         
@@ -1317,13 +1294,13 @@ class NanoPoreMonitorGUI(QMainWindow):
         # 更新电压图
         if len(self.voltage_data) > 0 and len(self.time_data) > 0:
             self.voltage_plot.clear()
-            self.voltage_plot.plot(self.time_data, self.voltage_data, pen='b', symbol='o', symbolSize=3)
+            self.voltage_plot.plot(self.time_data, self.voltage_data, pen='#1f77b4', symbol='o', symbolSize=3)
             self.update_plot_scroll(self.voltage_plot, self.time_data)
             
         # 更新电流图 - 使用电流自己的时间数据
         if len(self.current_data) > 0 and len(self.current_time_data) > 0:
             self.current_plot.clear()
-            self.current_plot.plot(self.current_time_data, self.current_data, pen='r', symbol='s', symbolSize=3)
+            self.current_plot.plot(self.current_time_data, self.current_data, pen='#ff7f0e', symbol='s', symbolSize=3)
             self.update_plot_scroll(self.current_plot, self.current_time_data)
             
         # 调试信息 - 每100次更新显示一次数据状态
@@ -1347,13 +1324,13 @@ class NanoPoreMonitorGUI(QMainWindow):
         # 快速更新电阻图
         if len(self.resistance_data) > 0 and len(self.resistance_time_data) > 0:
             self.resistance_plot.clear()
-            self.resistance_plot.plot(self.resistance_time_data, self.resistance_data, pen='g', symbol='d', symbolSize=3)
+            self.resistance_plot.plot(self.resistance_time_data, self.resistance_data, pen='#2ca02c', symbol='d', symbolSize=3)
             self.update_plot_scroll(self.resistance_plot, self.resistance_time_data)
         
         # 快速更新孔径图
         if len(self.diameter_data) > 0 and len(self.diameter_time_data) > 0:
             self.diameter_plot.clear()
-            self.diameter_plot.plot(self.diameter_time_data, self.diameter_data, pen='m', symbol='o', symbolSize=3)
+            self.diameter_plot.plot(self.diameter_time_data, self.diameter_data, pen='#9467bd', symbol='o', symbolSize=3)
             self.update_plot_scroll(self.diameter_plot, self.diameter_time_data)
     
     def update_iv_plot(self):
@@ -1372,7 +1349,7 @@ class NanoPoreMonitorGUI(QMainWindow):
                 self.iv_plot.clear()
                 
                 # 绘制所有历史数据点（蓝色小点）
-                self.iv_plot.plot(all_voltage_points, all_current_points, pen=None, symbol='o', symbolSize=4, symbolBrush='b', symbolPen='w')
+                self.iv_plot.plot(all_voltage_points, all_current_points, pen=None, symbol='o', symbolSize=4, symbolBrush='#1f77b4', symbolPen='w')
                 
                 # 如果有拟合结果，绘制拟合线
                 fit_params = self.iv_fitter.get_fit_parameters()
@@ -1387,11 +1364,11 @@ class NanoPoreMonitorGUI(QMainWindow):
                         i_fit = [fit_params['slope'] * v + fit_params['intercept'] for v in v_extended]
                         
                         # 绘制拟合线（红色粗线）
-                        self.iv_plot.plot(v_extended, i_fit, pen='r', width=3)
+                        self.iv_plot.plot(v_extended, i_fit, pen='#d62728', width=3)
                         
                         # 高亮显示用于拟合的最新20个点（红色大点）
                         if len(fitter_voltage_points) > 0:
-                            self.iv_plot.plot(fitter_voltage_points, fitter_current_points, pen=None, symbol='o', symbolSize=8, symbolBrush='r', symbolPen='w')
+                            self.iv_plot.plot(fitter_voltage_points, fitter_current_points, pen=None, symbol='o', symbolSize=8, symbolBrush='#d62728', symbolPen='w')
                         
                         # 添加拟合方程标签
                         equation = fit_params['equation']
